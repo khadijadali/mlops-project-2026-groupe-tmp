@@ -1,0 +1,18 @@
+schema: '2.0'
+stages:
+  clean:
+    cmd: python src/churnguard/data/clean.py
+    deps:
+    - path: data/raw/ecommerce_churn.xlsx
+      hash: md5
+      md5: 3586e9c1cb117a645b062deae6a961c2
+      size: 555610
+    - path: src/churnguard/data/clean.py
+      hash: md5
+      md5: 73abc1451d89b1011135b2573c68930f
+      size: 1258
+    outs:
+    - path: data/processed/clean.csv
+      hash: md5
+      md5: eb001c8344ee6f3365245e1a3ef0beff
+      size: 599963

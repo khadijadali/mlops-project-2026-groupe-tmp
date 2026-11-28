@@ -1,0 +1,8 @@
+stages:
+  clean:
+    cmd: python src/churnguard/data/clean.py
+    deps:
+      - data/raw/ecommerce_churn.xlsx
+      - src/churnguard/data/clean.py
+    outs:
+      - data/processed/clean.csv
