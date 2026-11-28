@@ -1,8 +1,21 @@
 stages:
   clean:
-    cmd: python src/churnguard/data/clean.py
+    cmd: python -m churnguard.data.clean
     deps:
       - data/raw/ecommerce_churn.xlsx
       - src/churnguard/data/clean.py
     outs:
       - data/processed/clean.csv
+
+  split:
+    cmd: python -m churnguard.data.split
+    deps:
+      - data/processed/clean.csv
+      - src/churnguard/data/split.py
+      - src/churnguard/config.py
+    params:
+      - split
+    outs:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - data/processed/test.csv

@@ -1,7 +1,7 @@
 schema: '2.0'
 stages:
   clean:
-    cmd: python src/churnguard/data/clean.py
+    cmd: python -m churnguard.data.clean
     deps:
     - path: data/raw/ecommerce_churn.xlsx
       hash: md5
@@ -16,3 +16,37 @@ stages:
       hash: md5
       md5: eb001c8344ee6f3365245e1a3ef0beff
       size: 599963
+  split:
+    cmd: python -m churnguard.data.split
+    deps:
+    - path: data/processed/clean.csv
+      hash: md5
+      md5: eb001c8344ee6f3365245e1a3ef0beff
+      size: 599963
+    - path: src/churnguard/config.py
+      hash: md5
+      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
+      size: 573
+    - path: src/churnguard/data/split.py
+      hash: md5
+      md5: ff9177a019f59563bee6c18e94335b66
+      size: 1261
+    params:
+      params.yaml:
+        split:
+          val_size: 0.15
+          test_size: 0.15
+          seed: 42
+    outs:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: 2934c8080aa91cdb1396e71b52d10bc9
+      size: 85114
+    - path: data/processed/train.csv
+      hash: md5
+      md5: deb4fb6995d51e5162116a7fa2acaea3
+      size: 396402
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 74723882ca6238b6ede34df34c29b1bc
+      size: 85226
