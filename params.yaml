@@ -8,3 +8,8 @@ train:
   logreg_C: 1.0
   rf_n_estimators: 300
   rf_max_depth: 12
+
+business:
+  contact_cost: 5
+  customer_value: 100
+  save_rate: 0.3

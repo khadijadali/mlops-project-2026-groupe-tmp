@@ -35,4 +35,16 @@ stages:
     metrics:
       - reports/metrics.json:
           cache: false
- 
+  evaluate:
+    cmd: python -m churnguard.models.evaluate
+    deps:
+      - models/model.joblib
+      - data/processed/val.csv
+      - data/processed/test.csv
+      - src/churnguard/models/evaluate.py
+      - src/churnguard/config.py
+    params:
+      - business
+    metrics:
+      - reports/evaluation.json:
+          cache: false

@@ -89,3 +89,37 @@ stages:
       hash: md5
       md5: a57d62606979a2cd16dffa327aca226c
       size: 159
+  evaluate:
+    cmd: python -m churnguard.models.evaluate
+    deps:
+    - path: data/processed/test.csv
+      hash: md5
+      md5: dd868e62b058dc946644ed7663d0c4e2
+      size: 76783
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 5032b701ff4dea5a4265ec9595f9450e
+      size: 76723
+    - path: models/model.joblib
+      hash: md5
+      md5: 8533cc540f33d0151f642f8c5a850a0b
+      size: 15077083
+    - path: src/churnguard/config.py
+      hash: md5
+      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
+      size: 573
+    - path: src/churnguard/models/evaluate.py
+      hash: md5
+      md5: 5486e3db8d64d4723cb6d03c7e63585f
+      size: 2889
+    params:
+      params.yaml:
+        business:
+          contact_cost: 5
+          customer_value: 100
+          save_rate: 0.3
+    outs:
+    - path: reports/evaluation.json
+      hash: md5
+      md5: a88f27a1c46a4716ae394a89068d0a25
+      size: 606
