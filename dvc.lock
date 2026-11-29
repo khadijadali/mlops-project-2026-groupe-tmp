@@ -7,22 +7,26 @@ stages:
       hash: md5
       md5: 3586e9c1cb117a645b062deae6a961c2
       size: 555610
+    - path: src/churnguard/config.py
+      hash: md5
+      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
+      size: 573
     - path: src/churnguard/data/clean.py
       hash: md5
-      md5: 73abc1451d89b1011135b2573c68930f
-      size: 1258
+      md5: d90fc009a2ab0e75dbe28e16b65e559f
+      size: 1954
     outs:
     - path: data/processed/clean.csv
       hash: md5
-      md5: eb001c8344ee6f3365245e1a3ef0beff
-      size: 599963
+      md5: 74decfc2eb781e50d169b60fa04935e1
+      size: 540759
   split:
     cmd: python -m churnguard.data.split
     deps:
     - path: data/processed/clean.csv
       hash: md5
-      md5: eb001c8344ee6f3365245e1a3ef0beff
-      size: 599963
+      md5: 74decfc2eb781e50d169b60fa04935e1
+      size: 540759
     - path: src/churnguard/config.py
       hash: md5
       md5: d1bb6131a5a5524dd2cede5a18d5f6f3
@@ -40,13 +44,48 @@ stages:
     outs:
     - path: data/processed/test.csv
       hash: md5
-      md5: 2934c8080aa91cdb1396e71b52d10bc9
-      size: 85114
+      md5: dd868e62b058dc946644ed7663d0c4e2
+      size: 76783
     - path: data/processed/train.csv
       hash: md5
-      md5: deb4fb6995d51e5162116a7fa2acaea3
-      size: 396402
+      md5: 59b1826bfe3aa9d034f4aae372037127
+      size: 357374
     - path: data/processed/val.csv
       hash: md5
-      md5: 74723882ca6238b6ede34df34c29b1bc
-      size: 85226
+      md5: 5032b701ff4dea5a4265ec9595f9450e
+      size: 76723
+  train:
+    cmd: python -m churnguard.models.train
+    deps:
+    - path: data/processed/train.csv
+      hash: md5
+      md5: 59b1826bfe3aa9d034f4aae372037127
+      size: 357374
+    - path: data/processed/val.csv
+      hash: md5
+      md5: 5032b701ff4dea5a4265ec9595f9450e
+      size: 76723
+    - path: src/churnguard/config.py
+      hash: md5
+      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
+      size: 573
+    - path: src/churnguard/models/train.py
+      hash: md5
+      md5: a83715a479ee52692030781d974a36b5
+      size: 3808
+    params:
+      params.yaml:
+        train:
+          seed: 42
+          logreg_C: 1.0
+          rf_n_estimators: 300
+          rf_max_depth: 12
+    outs:
+    - path: models/model.joblib
+      hash: md5
+      md5: 8533cc540f33d0151f642f8c5a850a0b
+      size: 15077083
+    - path: reports/metrics.json
+      hash: md5
+      md5: a57d62606979a2cd16dffa327aca226c
+      size: 159

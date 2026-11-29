@@ -2,3 +2,9 @@ split:
   val_size: 0.15
   test_size: 0.15
   seed: 42
+
+train:
+  seed: 42
+  logreg_C: 1.0
+  rf_n_estimators: 300
+  rf_max_depth: 12

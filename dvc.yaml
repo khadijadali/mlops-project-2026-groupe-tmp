@@ -4,6 +4,7 @@ stages:
     deps:
       - data/raw/ecommerce_churn.xlsx
       - src/churnguard/data/clean.py
+      - src/churnguard/config.py
     outs:
       - data/processed/clean.csv
 
@@ -19,3 +20,19 @@ stages:
       - data/processed/train.csv
       - data/processed/val.csv
       - data/processed/test.csv
+
+  train:
+    cmd: python -m churnguard.models.train
+    deps:
+      - data/processed/train.csv
+      - data/processed/val.csv
+      - src/churnguard/models/train.py
+      - src/churnguard/config.py
+    params:
+      - train
+    outs:
+      - models/model.joblib
+    metrics:
+      - reports/metrics.json:
+          cache: false
+ 

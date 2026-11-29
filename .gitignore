@@ -7,3 +7,5 @@ __pycache__/
 mlruns/
 .vscode/
 ~$*
+mlflow.db
+mlartifacts/
