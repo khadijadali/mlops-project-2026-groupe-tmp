@@ -1,4 +1,4 @@
-"""Entraînement de plusieurs modèles avec suivi MLflow."""
+"""Entraînement de plusieurs modèles avec suivi MLflow et Model Registry."""
 
 import json
 from pathlib import Path
@@ -8,6 +8,7 @@ import mlflow
 import mlflow.sklearn
 import pandas as pd
 import yaml
+from mlflow.tracking import MlflowClient
 from sklearn.compose import ColumnTransformer
 from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
@@ -28,7 +29,9 @@ MODEL_PATH = Path("models/model.joblib")
 METRICS_PATH = Path("reports/metrics.json")
 TRACKING_URI = "sqlite:///mlflow.db"
 EXPERIMENT = "churnguard"
+REGISTERED_MODEL = "churnguard-churn"
 FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
+TRUSTED_TYPES = ["numpy.dtype", "sklearn.tree._tree.Tree"]
 
 
 def build_preprocessor() -> ColumnTransformer:
@@ -95,23 +98,29 @@ def main() -> None:
             mlflow.log_param("model", name)
             mlflow.log_params(params)
             mlflow.log_metrics(metrics)
-            mlflow.sklearn.log_model(
-                pipe,
-                name="model",
-                skops_trusted_types=["numpy.dtype", "sklearn.tree._tree.Tree"],
+            model_info = mlflow.sklearn.log_model(
+                pipe, name="model", skops_trusted_types=TRUSTED_TYPES
             )
         print(f"{name}: {metrics}")
         if best is None or metrics["roc_auc"] > best[2]["roc_auc"]:
-            best = (name, pipe, metrics)
+            best = (name, pipe, metrics, model_info.model_uri)
 
-    name, pipe, metrics = best
+    name, pipe, metrics, model_uri = best
     MODEL_PATH.parent.mkdir(parents=True, exist_ok=True)
     METRICS_PATH.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(pipe, MODEL_PATH)
     METRICS_PATH.write_text(
         json.dumps({"model": name, **metrics}, indent=2), encoding="utf-8"
     )
-    print(f"Meilleur modèle (validation) : {name}")
+
+    version = mlflow.register_model(model_uri, REGISTERED_MODEL)
+    MlflowClient().set_registered_model_alias(
+        REGISTERED_MODEL, "champion", version.version
+    )
+    print(
+        f"Meilleur modèle (validation) : {name} "
+        f"-> {REGISTERED_MODEL} v{version.version} (alias champion)"
+    )
 
 
 if __name__ == "__main__":
