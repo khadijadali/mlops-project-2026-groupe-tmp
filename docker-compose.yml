@@ -1,0 +1,10 @@
+services:
+  api:
+    build: .
+    image: churnguard-api:latest
+    ports:
+      - "8000:8000"
+    environment:
+      MODEL_PATH: /app/models/model.joblib
+      EVALUATION_PATH: /app/reports/evaluation.json
+    restart: unless-stopped
