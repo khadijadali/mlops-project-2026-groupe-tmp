@@ -48,9 +48,8 @@ def main() -> None:
     df = drop_duplicate_profiles(df)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_PATH, index=False)
-    print(
-        f"{before - len(df)} doublons supprimés, {len(df)} lignes écrites dans {OUT_PATH}"
-    )
+    removed = before - len(df)
+    print(f"{removed} doublons supprimés, {len(df)} lignes écrites dans {OUT_PATH}")
 
 
 if __name__ == "__main__":
