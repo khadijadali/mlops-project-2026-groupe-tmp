@@ -37,9 +37,7 @@ def drop_duplicate_profiles(df: pd.DataFrame) -> pd.DataFrame:
     Sans cela, un même profil peut se retrouver dans le train et dans la
     validation / le test, ce qui gonfle artificiellement les scores."""
     subset = [
-        c
-        for c in NUMERIC_FEATURES + CATEGORICAL_FEATURES + [TARGET]
-        if c in df.columns
+        c for c in NUMERIC_FEATURES + CATEGORICAL_FEATURES + [TARGET] if c in df.columns
     ]
     return df.drop_duplicates(subset=subset, keep="first").reset_index(drop=True)
 
@@ -50,7 +48,9 @@ def main() -> None:
     df = drop_duplicate_profiles(df)
     OUT_PATH.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(OUT_PATH, index=False)
-    print(f"{before - len(df)} doublons supprimés, {len(df)} lignes écrites dans {OUT_PATH}")
+    print(
+        f"{before - len(df)} doublons supprimés, {len(df)} lignes écrites dans {OUT_PATH}"
+    )
 
 
 if __name__ == "__main__":
