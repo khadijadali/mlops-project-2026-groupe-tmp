@@ -20,7 +20,7 @@ FEATURES = NUMERIC_FEATURES + CATEGORICAL_FEATURES
 def load_threshold() -> float:
     if EVALUATION_PATH.exists():
         report = json.loads(EVALUATION_PATH.read_text(encoding="utf-8"))
-        return float(report.get("threshold", 0.5))
+        return round(float(report.get("threshold", 0.5)), 4)
     return 0.5
 
 
