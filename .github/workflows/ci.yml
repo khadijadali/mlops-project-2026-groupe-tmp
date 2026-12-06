@@ -23,4 +23,6 @@ jobs:
       - name: Check formatting with black
         run: poetry run black --check src tests
       - name: Run tests with coverage
-        run: poetry run pytest --cov=churnguard --cov-report=term-missing --cov-fail-under=75
+        run: poetry run pytest --cov=churnguard --cov-report=term-missing --cov-fail-under=75  
+      - name: Lint with Ruff
+        run: poetry run ruff check src tests

@@ -1,5 +1,6 @@
-import pytest
+﻿import pytest
 from fastapi.testclient import TestClient
+
 from churnguard.api import main as api_main
 from churnguard.api.main import MODEL_PATH, app
 
@@ -37,6 +38,13 @@ def test_rejects_out_of_range_value():
     assert client.post("/predict", json=payload).status_code == 422
 
 
+def test_health_endpoint():
+    with TestClient(app) as client:
+        response = client.get("/health")
+        assert response.status_code == 200
+        assert response.json()["status"] == "ok"
+
+
 @pytest.mark.skipif(not MODEL_PATH.exists(), reason="modèle non disponible")
 def test_predict_returns_probability():
     with TestClient(app) as client:
@@ -45,12 +53,6 @@ def test_predict_returns_probability():
         body = response.json()
         assert 0 <= body["churn_probability"] <= 1
         assert isinstance(body["churn"], bool)
-
-    def test_health_endpoint():
-        with TestClient(app) as client:
-            response = client.get("/health")
-            assert response.status_code == 200
-            assert response.json()["status"] == "ok"
 
 
 def test_predict_returns_503_without_model(monkeypatch, tmp_path):
