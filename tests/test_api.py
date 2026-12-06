@@ -45,11 +45,12 @@ def test_predict_returns_probability():
         body = response.json()
         assert 0 <= body["churn_probability"] <= 1
         assert isinstance(body["churn"], bool)
+
     def test_health_endpoint():
-      with TestClient(app) as client:
-        response = client.get("/health")
-        assert response.status_code == 200
-        assert response.json()["status"] == "ok"
+        with TestClient(app) as client:
+            response = client.get("/health")
+            assert response.status_code == 200
+            assert response.json()["status"] == "ok"
 
 
 def test_predict_returns_503_without_model(monkeypatch, tmp_path):
