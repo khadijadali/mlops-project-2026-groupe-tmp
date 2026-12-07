@@ -13,9 +13,9 @@ def build_registry(report: dict) -> CollectorRegistry:
         "Part des variables en dérive",
         registry=registry,
     )
-    alert = Gauge(
-        "churnguard_drift_alert",
-        "1 si la dérive dépasse le seuil critique",
+    retrain = Gauge(
+        "churnguard_retrain_recommended",
+        "1 si le réentraînement est recommandé",
         registry=registry,
     )
     psi = Gauge(
@@ -24,10 +24,13 @@ def build_registry(report: dict) -> CollectorRegistry:
         ["feature"],
         registry=registry,
     )
-    share.set(report["drift_share"])
-    alert.set(1 if report["alert"] else 0)
-    for name, info in report["features"].items():
-        psi.labels(feature=name).set(info["psi"])
+    psi_values = report.get("psi") or {
+        name: info["psi"] for name, info in report.get("features", {}).items()
+    }
+    share.set(report.get("drift_share", 0.0))
+    retrain.set(1 if report.get("retrain", report.get("alert", False)) else 0)
+    for name, value in psi_values.items():
+        psi.labels(feature=name).set(value)
     return registry
 
 

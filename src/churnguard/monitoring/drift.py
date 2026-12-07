@@ -83,9 +83,12 @@ def compute_drift(reference: pd.DataFrame, current: pd.DataFrame) -> dict:
         }
     drifted = [name for name, info in features.items() if info["drifted"]]
     share = len(drifted) / len(features)
+    alert = share >= SHARE_THRESHOLD
     return {
         "drift_share": round(share, 4),
         "drifted_features": drifted,
-        "alert": share >= SHARE_THRESHOLD,
+        "alert": alert,
+        "retrain": alert,
+        "psi": {name: info["psi"] for name, info in features.items()},
         "features": features,
     }
