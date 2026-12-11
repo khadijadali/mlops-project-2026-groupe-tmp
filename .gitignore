@@ -11,3 +11,4 @@ mlflow.db
 mlartifacts/
 .coverage
 htmlcov/
+reports/drift_*
