@@ -9,12 +9,12 @@ stages:
       size: 555610
     - path: src/churnguard/config.py
       hash: md5
-      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
-      size: 573
+      md5: e18dd5f9348bbb355511e80ac3cb06fb
+      size: 575
     - path: src/churnguard/data/clean.py
       hash: md5
-      md5: d90fc009a2ab0e75dbe28e16b65e559f
-      size: 1954
+      md5: 309107b03be618ce12747e32f3db580c
+      size: 1961
     outs:
     - path: data/processed/clean.csv
       hash: md5
@@ -29,12 +29,12 @@ stages:
       size: 540759
     - path: src/churnguard/config.py
       hash: md5
-      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
-      size: 573
+      md5: e18dd5f9348bbb355511e80ac3cb06fb
+      size: 575
     - path: src/churnguard/data/split.py
       hash: md5
-      md5: ff9177a019f59563bee6c18e94335b66
-      size: 1261
+      md5: 40ab6089bbd618af88d63c82e06a1301
+      size: 1263
     params:
       params.yaml:
         split:
@@ -44,35 +44,35 @@ stages:
     outs:
     - path: data/processed/test.csv
       hash: md5
-      md5: dd868e62b058dc946644ed7663d0c4e2
-      size: 76783
+      md5: 71845b68d2bb413c4a72d03149e4489e
+      size: 76156
     - path: data/processed/train.csv
       hash: md5
-      md5: 59b1826bfe3aa9d034f4aae372037127
-      size: 357374
+      md5: b0c9c3654a1423d4b6898fe79d714607
+      size: 354048
     - path: data/processed/val.csv
       hash: md5
-      md5: 5032b701ff4dea5a4265ec9595f9450e
-      size: 76723
+      md5: d486d58e6115131d5519432129bd5189
+      size: 76030
   train:
     cmd: python -m churnguard.models.train
     deps:
     - path: data/processed/train.csv
       hash: md5
-      md5: 59b1826bfe3aa9d034f4aae372037127
-      size: 357374
+      md5: b0c9c3654a1423d4b6898fe79d714607
+      size: 354048
     - path: data/processed/val.csv
       hash: md5
-      md5: 5032b701ff4dea5a4265ec9595f9450e
-      size: 76723
+      md5: d486d58e6115131d5519432129bd5189
+      size: 76030
     - path: src/churnguard/config.py
       hash: md5
-      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
-      size: 573
+      md5: e18dd5f9348bbb355511e80ac3cb06fb
+      size: 575
     - path: src/churnguard/models/train.py
       hash: md5
-      md5: 52528675dfbabe6303467efd9ec0b47d
-      size: 4214
+      md5: 530c57ac17b55a65d7f55c5dd7c79599
+      size: 4216
     params:
       params.yaml:
         train:
@@ -94,24 +94,24 @@ stages:
     deps:
     - path: data/processed/test.csv
       hash: md5
-      md5: dd868e62b058dc946644ed7663d0c4e2
-      size: 76783
+      md5: 71845b68d2bb413c4a72d03149e4489e
+      size: 76156
     - path: data/processed/val.csv
       hash: md5
-      md5: 5032b701ff4dea5a4265ec9595f9450e
-      size: 76723
+      md5: d486d58e6115131d5519432129bd5189
+      size: 76030
     - path: models/model.joblib
       hash: md5
       md5: 8533cc540f33d0151f642f8c5a850a0b
       size: 15077083
     - path: src/churnguard/config.py
       hash: md5
-      md5: d1bb6131a5a5524dd2cede5a18d5f6f3
-      size: 573
+      md5: e18dd5f9348bbb355511e80ac3cb06fb
+      size: 575
     - path: src/churnguard/models/evaluate.py
       hash: md5
-      md5: 5486e3db8d64d4723cb6d03c7e63585f
-      size: 2889
+      md5: 6a6d6310e4585d08e9f77443f5f14467
+      size: 2891
     params:
       params.yaml:
         business:

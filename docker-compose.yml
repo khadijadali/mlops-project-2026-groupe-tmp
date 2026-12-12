@@ -7,4 +7,6 @@ services:
     environment:
       MODEL_PATH: /app/models/model.joblib
       EVALUATION_PATH: /app/reports/evaluation.json
+    volumes: 
+      - ./reports:/app/reports:ro
     restart: unless-stopped
