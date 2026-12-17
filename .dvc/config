@@ -1,4 +1,5 @@
 [core]
-    remote = localstorage
-['remote "localstorage"']
-    url = C:/Users/user/dvc-storage/churnguard
+    remote = shared
+['remote "shared"']
+    url = gdrive://1JaLJHQGxFc2k38-ugIysgE75bm5hyEHk
+    gdrive_client_id = 936814751995-2aajstspmg6g54nc87kb4u79cu7mnn1j.apps.googleusercontent.com
