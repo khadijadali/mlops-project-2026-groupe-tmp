@@ -1,0 +1,21 @@
+name: churnguard
+prefect-version: 3.4.0
+
+deployments:
+  - name: monitoring-daily
+    description: Mesure la dérive chaque nuit et réentraîne si 30 % des variables dérivent.
+    entrypoint: src/churnguard/pipelines/flows.py:monitoring_flow
+    parameters:
+      intensity: 1.0
+      auto_retrain: true
+    schedules:
+      - cron: "0 2 * * *"
+        timezone: "Africa/Tunis"
+    work_pool:
+      name: churnguard-pool
+
+  - name: training
+    description: Pipeline d'entraînement complet (clean, split, train, evaluate).
+    entrypoint: src/churnguard/pipelines/flows.py:training_flow
+    work_pool:
+      name: churnguard-pool
