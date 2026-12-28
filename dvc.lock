@@ -71,8 +71,8 @@ stages:
       size: 575
     - path: src/churnguard/models/train.py
       hash: md5
-      md5: 530c57ac17b55a65d7f55c5dd7c79599
-      size: 4216
+      md5: 68b842ca48c74d34a571ed3b8b632143
+      size: 4596
     params:
       params.yaml:
         train:
