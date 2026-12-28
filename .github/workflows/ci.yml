@@ -18,11 +18,54 @@ jobs:
         run: pipx install poetry
       - name: Install dependencies
         run: poetry install --no-interaction
+      - name: Lint with Ruff
+        run: poetry run ruff check src tests
       - name: Lint with flake8
         run: poetry run flake8 src tests
       - name: Check formatting with black
         run: poetry run black --check src tests
       - name: Run tests with coverage
-        run: poetry run pytest --cov=churnguard --cov-report=term-missing --cov-fail-under=75  
-      - name: Lint with Ruff
-        run: poetry run ruff check src tests
+        run: poetry run pytest --cov=churnguard --cov-report=term-missing --cov-fail-under=75
+
+  cml-report:
+    if: github.event_name == 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      DVC_NO_ANALYTICS: "true"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: iterative/setup-cml@v2
+      - name: Install Poetry
+        run: pipx install poetry
+      - name: Install dependencies
+        run: poetry install --no-interaction
+      - name: Build the report
+        run: |
+          git fetch origin main
+          {
+            echo "## Rapport CML - ChurnGuard"
+            echo ""
+            echo "### Métriques de cette branche"
+            poetry run dvc metrics show --md --precision 3
+            echo ""
+            echo "### Différences avec main"
+            DIFF=$(poetry run dvc metrics diff origin/main --md --precision 3)
+            if [ "$(echo "$DIFF" | wc -l)" -le 2 ]; then
+              echo "Aucun changement des métriques par rapport à main."
+            else
+              echo "$DIFF"
+            fi
+          } > report.md
+      - name: Post the report on the PR
+        env:
+          REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cml comment create report.md
