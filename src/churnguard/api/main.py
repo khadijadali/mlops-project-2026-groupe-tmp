@@ -14,7 +14,12 @@ from prometheus_client.openmetrics.exposition import (
     generate_latest,
 )
 
-from churnguard.api.schemas import CustomerFeatures, PredictionResponse
+from churnguard.api.schemas import (
+    BatchPredictionResponse,
+    BatchRequest,
+    CustomerFeatures,
+    PredictionResponse,
+)
 from churnguard.config import CATEGORICAL_FEATURES, NUMERIC_FEATURES
 from churnguard.monitoring.metrics import build_registry
 
@@ -82,3 +87,25 @@ def predict(customer: CustomerFeatures) -> PredictionResponse:
         churn=churn,
         threshold=app.state.threshold,
     )
+
+
+@app.post("/predict/batch", response_model=BatchPredictionResponse)
+def predict_batch(request: BatchRequest) -> BatchPredictionResponse:
+    model = app.state.model
+    if model is None:
+        raise HTTPException(status_code=503, detail="Modèle non chargé")
+    rows = pd.DataFrame([c.model_dump() for c in request.customers])[FEATURES]
+    rows = rows.astype({c: "float64" for c in NUMERIC_FEATURES})
+    probas = model.predict_proba(rows)[:, 1]
+    threshold = app.state.threshold
+    results = [
+        PredictionResponse(
+            churn_probability=round(float(p), 4),
+            churn=bool(p >= threshold),
+            threshold=threshold,
+        )
+        for p in probas
+    ]
+    PREDICTIONS.inc(len(results))
+    CHURN_PREDICTIONS.inc(sum(r.churn for r in results))
+    return BatchPredictionResponse(predictions=results)

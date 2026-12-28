@@ -37,3 +37,11 @@ class PredictionResponse(BaseModel):
     churn_probability: float
     churn: bool
     threshold: float
+
+
+class BatchRequest(BaseModel):
+    customers: list[CustomerFeatures] = Field(..., min_length=1, max_length=1000)
+
+
+class BatchPredictionResponse(BaseModel):
+    predictions: list[PredictionResponse]
