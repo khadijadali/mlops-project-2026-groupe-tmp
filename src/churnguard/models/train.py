@@ -2,7 +2,7 @@
 
 import json
 from pathlib import Path
-
+import matplotlib.pyplot as plt
 import joblib
 import mlflow
 import mlflow.sklearn
@@ -14,6 +14,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
+    ConfusionMatrixDisplay,
     average_precision_score,
     f1_score,
     recall_score,
@@ -98,6 +99,13 @@ def main() -> None:
             mlflow.log_param("model", name)
             mlflow.log_params(params)
             mlflow.log_metrics(metrics)
+            proba = pipe.predict_proba(val[FEATURES])[:, 1]
+            fig, ax = plt.subplots()
+            ConfusionMatrixDisplay.from_predictions(
+                val[TARGET], (proba >= 0.5).astype(int), ax=ax
+            )
+            mlflow.log_figure(fig, "confusion_matrix.png")
+            plt.close(fig)
             model_info = mlflow.sklearn.log_model(
                 pipe, name="model", skops_trusted_types=TRUSTED_TYPES
             )
