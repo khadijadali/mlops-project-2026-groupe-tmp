@@ -38,7 +38,7 @@ flowchart LR
     CI[GitHub Actions] -.-> API
 ```
 
-## Reproduire en 3 commandes
+## Reproduire le projet
 
 ```powershell
 git clone https://github.com/khadijadali/mlops-project-2026-groupe-tmp.git
@@ -68,7 +68,7 @@ poetry run mlflow ui --backend-store-uri sqlite:///mlflow.db
 
 ## API
 
-Trois routes : `GET /health`, `POST /predict` (validation Pydantic stricte), `GET /metrics` (format Prometheus).
+Quatre routes : `GET /health`, `POST /predict` (une prédiction, validation Pydantic stricte), `POST /predict/batch` (jusqu'à 1 000 clients par appel) et `GET /metrics` (format Prometheus).
 
 ```powershell
 poetry run uvicorn churnguard.api.main:app
@@ -95,6 +95,35 @@ poetry run python -m churnguard.monitoring.evidently_report --intensity 1
 ```
 
 Le rapport HTML Evidently est écrit dans `reports/drift_report.html`, et les métriques sont exposées par l'API.
+## Orchestration Prefect
+
+Deux flows dans `src/churnguard/pipelines/flows.py` :
+
+- `churnguard-training` : `clean`, `split`, `train`, `evaluate`, avec des tâches relancées automatiquement en cas d'échec (`retries`).
+- `churnguard-monitoring` : mesure la dérive. Si au moins 30 % des variables dérivent, il réentraîne un candidat sur les données d'origine et les données dérivées, puis le compare au champion sur une validation dérivée. Le candidat est promu (alias `champion` dans MLflow) seulement s'il est meilleur ; le seuil métier est alors recalculé.
+
+`prefect.yaml` déclare deux déploiements dans le Work Pool `churnguard-pool` : `monitoring-daily` (CRON `0 2 * * *`, fuseau Africa/Tunis) et `training` (à la demande).
+
+Démonstration, dans trois terminaux :
+
+```powershell
+poetry run prefect server start
+```
+
+```powershell
+$env:PREFECT_API_URL="http://127.0.0.1:4200/api"
+poetry run prefect work-pool create churnguard-pool --type process
+poetry run prefect deploy --all
+poetry run prefect worker start --pool churnguard-pool
+```
+
+```powershell
+$env:PREFECT_API_URL="http://127.0.0.1:4200/api"
+poetry run prefect deployment run "churnguard-monitoring/monitoring-daily"
+```
+
+À la question sur le stockage distant du code, répondre `n`. L'interface est sur http://127.0.0.1:4200.
+
 
 ## Qualité et intégration continue
 
@@ -115,6 +144,7 @@ poetry run pytest --cov=churnguard --cov-fail-under=75
 - `Dockerfile`, `docker-compose.yml` : conteneurisation
 - `.github/workflows/` : intégration continue
 - `reports/` : métriques d'évaluation et rapports de dérive
+- - `prefect.yaml` : déploiements Prefect (Work Pool, CRON)
 
 ## État d'avancement
 
@@ -125,7 +155,8 @@ poetry run pytest --cov=churnguard --cov-fail-under=75
 | API FastAPI et Docker | Fait |
 | CI GitHub Actions | Fait |
 | Dérive, rapport Evidently, métriques Prometheus | Fait |
-| Orchestration Prefect et réentraînement automatique | En cours |
+| Orchestration Prefect et réentraînement automatique |  Fait |
+| Endpoint de prédiction par lot | Fait |
 | Rapport CML sur les pull requests | En cours |
 | Déploiement Blue/Green | À faire |
 

@@ -16,7 +16,8 @@ dependencies = [
     "uvicorn[standard] (>=0.55.0,<0.56.0)",
     "prometheus-client (>=0.26.0,<0.27.0)",
     "evidently (>=0.7.23,<0.8.0)",
-    "matplotlib (>=3.11.2,<4.0.0)"
+    "matplotlib (>=3.11.2,<4.0.0)",
+    "prefect (>=3.4,<4.0)"
 ]
 
 
