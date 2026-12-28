@@ -2,8 +2,9 @@
 
 import json
 from pathlib import Path
-import matplotlib.pyplot as plt
+
 import joblib
+import matplotlib.pyplot as plt
 import mlflow
 import mlflow.sklearn
 import pandas as pd
