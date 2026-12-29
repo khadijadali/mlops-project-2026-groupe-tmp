@@ -1,3 +1,4 @@
+
 name: CI
 
 on:
@@ -5,25 +6,39 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Install Poetry
         run: pipx install poetry
+
       - name: Install dependencies
         run: poetry install --no-interaction
+
       - name: Lint with Ruff
         run: poetry run ruff check src tests
-      - name: Lint with flake8
+
+      - name: Lint with Flake8
         run: poetry run flake8 src tests
-      - name: Check formatting with black
+
+      - name: Check formatting with Black
         run: poetry run black --check src tests
+
       - name: Run tests with coverage
         run: poetry run pytest --cov=churnguard --cov-report=term-missing --cov-fail-under=75
 
@@ -31,41 +46,56 @@ jobs:
     if: github.event_name == 'pull_request'
     needs: test
     runs-on: ubuntu-latest
+
     permissions:
       contents: read
       pull-requests: write
+
     env:
       DVC_NO_ANALYTICS: "true"
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - uses: iterative/setup-cml@v2
+
+      - name: Set up CML
+        uses: iterative/setup-cml@v2
+
       - name: Install Poetry
         run: pipx install poetry
+
       - name: Install dependencies
         run: poetry install --no-interaction
-      - name: Build the report
+
+      - name: Build the CML report
         run: |
           git fetch origin main
+
           {
-            echo "## Rapport CML - ChurnGuard"
+            echo "## ChurnGuard - CML Report"
             echo ""
-            echo "### Métriques de cette branche"
+            echo "### Metrics of this branch"
             poetry run dvc metrics show --md --precision 3
             echo ""
-            echo "### Différences avec main"
+            echo "### Differences compared with main"
+
             DIFF=$(poetry run dvc metrics diff origin/main --md --precision 3)
+
             if [ "$(echo "$DIFF" | wc -l)" -le 2 ]; then
-              echo "Aucun changement des métriques par rapport à main."
+              echo "No metric changes compared with main."
             else
               echo "$DIFF"
             fi
           } > report.md
-      - name: Post the report on the PR
+
+      - name: Post report on Pull Request
         env:
           REPO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: cml comment create report.md
