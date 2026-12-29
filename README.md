@@ -157,8 +157,8 @@ poetry run pytest --cov=churnguard --cov-fail-under=75
 | Dérive, rapport Evidently, métriques Prometheus | Fait |
 | Orchestration Prefect et réentraînement automatique |  Fait |
 | Endpoint de prédiction par lot | Fait |
-| Rapport CML sur les pull requests | En cours |
-| Déploiement Blue/Green | À faire |
+| Rapport CML sur les pull requests | Fait |
+
 
 ## Équipe
 
