@@ -1,0 +1,23 @@
+{
+    "drift_type": "Concept Drift",
+    "intensity": 1.0,
+    "baseline_churn_rate": 0.1656,
+    "drifted_churn_rate": 0.2707,
+    "changed_labels": 80,
+    "baseline_metrics": {
+        "recall": 0.7698412698412699,
+        "f1": 0.7106227106227107,
+        "roc_auc": 0.9476940382452194
+    },
+    "drift_metrics": {
+        "recall": 0.49514563106796117,
+        "f1": 0.5779036827195467,
+        "roc_auc": 0.8461821044345315
+    },
+    "performance_degradation": {
+        "recall": 0.2747,
+        "f1": 0.1327,
+        "roc_auc": 0.1015
+    },
+    "concept_drift_detected": true
+}
